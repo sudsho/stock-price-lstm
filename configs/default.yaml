@@ -1,0 +1,34 @@
+# default config for stock-price-lstm
+# adjust window/hidden/epochs etc here, no need to touch the code
+
+data:
+  tickers: ["AAPL", "MSFT", "GOOG"]
+  start: "2015-01-01"
+  end: "2020-02-28"
+  cache_dir: "data/raw"
+
+preprocess:
+  window_size: 60
+  feature_cols: ["Open", "High", "Low", "Close", "Volume"]
+  target_col: "Close"
+  train_frac: 0.7
+  val_frac: 0.15
+  # rest goes to test
+
+model:
+  hidden_units: 64
+  num_layers: 2
+  dropout: 0.2
+  loss: "mse"
+  optimizer: "adam"
+  learning_rate: 0.001
+
+train:
+  epochs: 50
+  batch_size: 32
+  patience: 5
+  shuffle: false  # time series -- do not shuffle within batch
+
+paths:
+  model_dir: "data/models"
+  scaler_path: "data/models/scaler.pkl"
