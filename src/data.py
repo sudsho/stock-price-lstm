@@ -30,3 +30,11 @@ def fetch_ticker(ticker, start, end, cache_dir="data/raw"):
     df = df.dropna()
     df.to_csv(path)
     return df
+
+
+def fetch_many(tickers, start, end, cache_dir="data/raw"):
+    """Fetch a list of tickers and return a dict {ticker: df}."""
+    out = {}
+    for t in tickers:
+        out[t] = fetch_ticker(t, start, end, cache_dir=cache_dir)
+    return out
