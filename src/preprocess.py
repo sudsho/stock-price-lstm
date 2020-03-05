@@ -1,0 +1,31 @@
+"""sequence windowing + scaling for LSTM input."""
+import numpy as np
+from sklearn.preprocessing import StandardScaler
+
+
+def make_windows(arr, window_size, target_idx=3):
+    """Slide a window over a 2D array (T, F) and return X, y.
+
+    X has shape (n_windows, window_size, F). y is the next-step value
+    of column `target_idx` (default 3 = Close in OHLCV order).
+    """
+    X, y = [], []
+    n = arr.shape[0]
+    for i in range(n - window_size):
+        X.append(arr[i:i + window_size])
+        y.append(arr[i + window_size, target_idx])
+    return np.array(X), np.array(y)
+
+
+def chronological_split(df, train_frac=0.7, val_frac=0.15):
+    """Split a dataframe by time (no shuffling) into train/val/test."""
+    n = len(df)
+    n_tr = int(n * train_frac)
+    n_va = int(n * val_frac)
+    return df.iloc[:n_tr], df.iloc[n_tr:n_tr + n_va], df.iloc[n_tr + n_va:]
+
+
+def fit_scaler(arr):
+    s = StandardScaler()
+    s.fit(arr)
+    return s
