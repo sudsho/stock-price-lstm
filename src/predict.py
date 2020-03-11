@@ -1,0 +1,30 @@
+"""load a trained model and predict.
+
+predict.predict_next(model, scaler, df, window_size) takes a recent slice of
+the OHLCV dataframe and returns the predicted next-day Close (un-scaled).
+"""
+import os
+import numpy as np
+import joblib
+from tensorflow.keras.models import load_model
+
+
+def load_artifacts(ticker, model_dir):
+    model_path = os.path.join(model_dir, "{0}.h5".format(ticker))
+    scaler_path = os.path.join(model_dir, "{0}_scaler.pkl".format(ticker))
+    model = load_model(model_path)
+    scaler = joblib.load(scaler_path)
+    return model, scaler
+
+
+def predict_next(model, scaler, df_window, target_idx=3):
+    """df_window: pandas DataFrame with the last `window_size` rows of features."""
+    arr = scaler.transform(df_window.values)
+    x = arr.reshape(1, arr.shape[0], arr.shape[1])
+    yhat_scaled = model.predict(x)[0, 0]
+
+    # invert just the target column. zero out the rest then untransform.
+    dummy = np.zeros((1, df_window.shape[1]))
+    dummy[0, target_idx] = yhat_scaled
+    yhat = scaler.inverse_transform(dummy)[0, target_idx]
+    return yhat
