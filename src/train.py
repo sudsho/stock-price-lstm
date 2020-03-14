@@ -79,6 +79,12 @@ def run(ticker, config):
     joblib.dump(scaler, os.path.join(cfg["paths"]["model_dir"], "{0}_scaler.pkl".format(ticker)))
     log.info("saved model to %s", ckpt_path)
 
+    # quick training-set fit summary so we have a number to look at
+    yhat = model.predict(X_va).reshape(-1)
+    val_mae = float(np.mean(np.abs(y_va - yhat)))
+    log.info("val mae (scaled space) = %.4f", val_mae)
+    return model, scaler
+
 
 def main():
     p = argparse.ArgumentParser()
