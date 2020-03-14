@@ -38,3 +38,9 @@ if start >= end:
 df = get_data(ticker, str(start), str(end))
 st.subheader("price")
 st.line_chart(df["Close"])
+
+st.subheader("returns")
+returns = df["Close"].pct_change().dropna()
+st.line_chart(returns)
+st.write("mean daily return: {:.4f}".format(returns.mean()))
+st.write("std daily return:  {:.4f}".format(returns.std()))
