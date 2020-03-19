@@ -65,3 +65,24 @@ else:
     last_close = float(df["Close"].iloc[-1])
     st.metric("predicted next close", "{:.2f}".format(yhat),
               delta="{:.2f}".format(yhat - last_close))
+
+    # rolling backtest overlay -- predict each test point one step ahead
+    st.subheader("rolling forecast overlay (last 90 days)")
+    horizon = 90
+    if len(df) > w + horizon:
+        recent = df[feats].iloc[-(w + horizon):]
+        from src.preprocess import make_windows
+        arr = scaler.transform(recent.values)
+        X, _ = make_windows(arr, w, target_idx=target_idx)
+        yhat_scaled = model.predict(X).reshape(-1)
+
+        dummy = np.zeros((len(yhat_scaled), recent.shape[1]))
+        dummy[:, target_idx] = yhat_scaled
+        yhat_seq = scaler.inverse_transform(dummy)[:, target_idx]
+
+        idx = recent.index[w:]
+        plot_df = pd.DataFrame({
+            "actual": df["Close"].loc[idx].values,
+            "predicted": yhat_seq,
+        }, index=idx)
+        st.line_chart(plot_df)
