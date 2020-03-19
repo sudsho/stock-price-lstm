@@ -12,6 +12,7 @@ import pandas as pd
 import matplotlib.pyplot as plt
 
 from src.data import fetch_ticker
+from src.predict import load_artifacts, predict_next
 from src.utils import load_config
 
 
@@ -44,3 +45,23 @@ returns = df["Close"].pct_change().dropna()
 st.line_chart(returns)
 st.write("mean daily return: {:.4f}".format(returns.mean()))
 st.write("std daily return:  {:.4f}".format(returns.std()))
+
+
+# next-day forecast section
+st.subheader("next-day forecast")
+model_dir = cfg["paths"]["model_dir"]
+model_path = os.path.join(model_dir, "{0}.h5".format(ticker))
+
+if not os.path.isfile(model_path):
+    st.info("no trained model for {0} yet -- run `python -m src.train --ticker {0}`".format(ticker))
+else:
+    model, scaler = load_artifacts(ticker, model_dir)
+    feats = cfg["preprocess"]["feature_cols"]
+    w = cfg["preprocess"]["window_size"]
+    target_idx = feats.index(cfg["preprocess"]["target_col"])
+
+    window = df[feats].iloc[-w:]
+    yhat = predict_next(model, scaler, window, target_idx=target_idx)
+    last_close = float(df["Close"].iloc[-1])
+    st.metric("predicted next close", "{:.2f}".format(yhat),
+              delta="{:.2f}".format(yhat - last_close))
