@@ -86,3 +86,9 @@ else:
             "predicted": yhat_seq,
         }, index=idx)
         st.line_chart(plot_df)
+
+        # MAE chart -- abs error per day
+        st.subheader("daily abs error")
+        err = (plot_df["actual"] - plot_df["predicted"]).abs()
+        st.bar_chart(err)
+        st.write("test MAE: {:.3f}".format(err.mean()))
