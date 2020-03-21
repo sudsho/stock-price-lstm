@@ -29,3 +29,10 @@ def fit_scaler(arr):
     s = StandardScaler()
     s.fit(arr)
     return s
+
+
+def add_returns(df, col="Close"):
+    """add log return as an extra feature."""
+    out = df.copy()
+    out["log_return"] = np.log(out[col]).diff().fillna(0.0)
+    return out
