@@ -11,9 +11,14 @@ def mae(y_true, y_pred):
 
 
 def mape(y_true, y_pred):
-    # guard against zeros
-    eps = 1e-8
-    return float(np.mean(np.abs((y_true - y_pred) / (y_true + eps))) * 100.0)
+    # guard against zeros AND tiny denominators (was returning huge values
+    # when y_true had a value very near zero)
+    y_true = np.asarray(y_true, dtype=float)
+    y_pred = np.asarray(y_pred, dtype=float)
+    mask = np.abs(y_true) > 1e-3
+    if not mask.any():
+        return float("nan")
+    return float(np.mean(np.abs((y_true[mask] - y_pred[mask]) / y_true[mask])) * 100.0)
 
 
 def naive_forecast(y_true):
