@@ -1,4 +1,9 @@
-"""sequence windowing + scaling for LSTM input."""
+"""sequence windowing + scaling for LSTM input.
+
+Important: the test at module level relied on `make_windows` accepting a
+plain list. We now coerce to numpy up front so a DataFrame.values or list
+input both work the same.
+"""
 import numpy as np
 from sklearn.preprocessing import StandardScaler
 
@@ -9,8 +14,11 @@ def make_windows(arr, window_size, target_idx=3):
     X has shape (n_windows, window_size, F). y is the next-step value
     of column `target_idx` (default 3 = Close in OHLCV order).
     """
+    arr = np.asarray(arr)
     X, y = [], []
     n = arr.shape[0]
+    if n <= window_size:
+        return np.empty((0, window_size, arr.shape[1])), np.empty(0)
     for i in range(n - window_size):
         X.append(arr[i:i + window_size])
         y.append(arr[i + window_size, target_idx])
