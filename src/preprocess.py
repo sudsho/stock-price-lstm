@@ -15,6 +15,8 @@ def make_windows(arr, window_size, target_idx=3):
     of column `target_idx` (default 3 = Close in OHLCV order).
     """
     arr = np.asarray(arr)
+    if arr.ndim != 2:
+        raise ValueError("expected 2D (T, F) array, got shape {}".format(arr.shape))
     X, y = [], []
     n = arr.shape[0]
     if n <= window_size:
