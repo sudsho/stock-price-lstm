@@ -10,6 +10,10 @@ def load_config(path="configs/default.yaml"):
 
 
 def setup_logging(level="INFO"):
+    # don't double-add handlers if called twice in the same process
+    root = logging.getLogger()
+    if root.handlers:
+        return
     logging.basicConfig(
         level=getattr(logging, level.upper(), logging.INFO),
         format="%(asctime)s [%(levelname)s] %(name)s: %(message)s",
