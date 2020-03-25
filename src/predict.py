@@ -19,12 +19,17 @@ def load_artifacts(ticker, model_dir):
 
 def predict_next(model, scaler, df_window, target_idx=3):
     """df_window: pandas DataFrame with the last `window_size` rows of features."""
-    arr = scaler.transform(df_window.values)
+    if hasattr(df_window, "values"):
+        arr_raw = df_window.values
+    else:
+        arr_raw = np.asarray(df_window)
+
+    arr = scaler.transform(arr_raw)
     x = arr.reshape(1, arr.shape[0], arr.shape[1])
-    yhat_scaled = model.predict(x)[0, 0]
+    yhat_scaled = float(model.predict(x)[0, 0])
 
     # invert just the target column. zero out the rest then untransform.
-    dummy = np.zeros((1, df_window.shape[1]))
+    dummy = np.zeros((1, arr_raw.shape[1]))
     dummy[0, target_idx] = yhat_scaled
-    yhat = scaler.inverse_transform(dummy)[0, target_idx]
+    yhat = float(scaler.inverse_transform(dummy)[0, target_idx])
     return yhat
