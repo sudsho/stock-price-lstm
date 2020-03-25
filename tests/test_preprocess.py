@@ -32,3 +32,16 @@ def test_chronological_split_is_in_order():
     tr, va, te = chronological_split(df)
     assert tr["x"].iloc[-1] < va["x"].iloc[0]
     assert va["x"].iloc[-1] < te["x"].iloc[0]
+
+
+def test_make_windows_too_short_returns_empty():
+    arr = np.zeros((5, 3))
+    X, y = make_windows(arr, window_size=10)
+    assert len(X) == 0
+    assert len(y) == 0
+
+
+def test_make_windows_rejects_1d():
+    import pytest
+    with pytest.raises(ValueError):
+        make_windows(np.zeros(10), window_size=3)
