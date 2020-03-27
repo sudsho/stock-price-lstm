@@ -8,6 +8,7 @@ import logging
 
 import numpy as np
 import joblib
+import tensorflow as tf
 from tensorflow.keras.callbacks import EarlyStopping, ModelCheckpoint
 
 from src.data import fetch_ticker
@@ -19,8 +20,14 @@ from src.utils import load_config, setup_logging, ensure_dir
 log = logging.getLogger("train")
 
 
-def run(ticker, config):
+def _set_seeds(seed=42):
+    np.random.seed(seed)
+    tf.random.set_seed(seed)
+
+
+def run(ticker, config, seed=42):
     setup_logging()
+    _set_seeds(seed)
     cfg = config
 
     log.info("fetching %s", ticker)
