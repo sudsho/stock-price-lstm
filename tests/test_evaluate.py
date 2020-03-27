@@ -28,3 +28,17 @@ def test_naive_forecast_shifts_one():
     # first val is repeated, then shifted
     assert naive[1] == 10.0
     assert naive[2] == 20.0
+
+
+def test_naive_forecast_single_point():
+    y = np.array([5.0])
+    naive = naive_forecast(y)
+    assert len(naive) == 1
+    assert naive[0] == 5.0
+
+
+def test_mape_with_normal_values():
+    y = np.array([100.0, 200.0])
+    yhat = np.array([110.0, 180.0])
+    # 10% then 10%
+    assert abs(mape(y, yhat) - 10.0) < 1e-6
