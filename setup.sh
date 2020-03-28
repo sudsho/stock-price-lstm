@@ -1,11 +1,12 @@
 #!/bin/bash
-# heroku doesnt allow streamlit to bind to its port w/o this little dance
+# heroku doesnt allow streamlit to bind to its port w/o this little dance.
+# the $PORT env var is set by heroku at runtime.
 mkdir -p ~/.streamlit/
 
-echo "\
-[server]\n\
-headless = true\n\
-port = $PORT\n\
-enableCORS = false\n\
-\n\
-" > ~/.streamlit/config.toml
+cat > ~/.streamlit/config.toml <<EOF
+[server]
+headless = true
+port = $PORT
+enableCORS = false
+EOF
+
