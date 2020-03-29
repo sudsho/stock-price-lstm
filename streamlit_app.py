@@ -21,7 +21,7 @@ st.title("stock-price-lstm")
 st.write("LSTM next-day close forecast for AAPL / MSFT / GOOG")
 
 
-@st.cache(allow_output_mutation=True)
+@st.cache(allow_output_mutation=True, suppress_st_warning=True)
 def get_data(ticker, start, end):
     return fetch_ticker(ticker, start, end)
 
