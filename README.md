@@ -134,6 +134,8 @@ The dashboard has:
 
 ![streamlit dashboard](docs/screenshot.png)
 
+> the screenshot binary is intentionally not checked in. see `docs/screenshot.md` for instructions.
+
 ## Deploy
 
 Heroku:
