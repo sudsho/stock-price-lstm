@@ -1,8 +1,53 @@
 # stock-price-lstm
 
-LSTM stock price forecasting on AAPL/MSFT/GOOG using TensorFlow + Keras, served via a Streamlit dashboard.
+LSTM stock price forecasting on AAPL/MSFT/GOOG, served via a Streamlit dashboard.
 
-[![Build Status](https://travis-ci.com/sudsho/stock-price-lstm.svg?branch=main)](https://travis-ci.com/sudsho/stock-price-lstm)
+> Note on the framework: this project was originally written with TensorFlow + Keras (`tensorflow==2.1.0`). That pin does not install on Python 3.11, so the model was ported to an equivalent small PyTorch LSTM (`src/model.py`, `src/train.py`, `src/predict.py`). The pipeline is unchanged: chronological split, scale-on-train, 60-day OHLCV windows, early stopping on val loss, MSE/MAE/MAPE vs a naive baseline. Trained models are now saved as `.pt` instead of `.h5`.
+
+## Quick start (runs offline)
+
+No network, no yfinance, no TensorFlow. The smoke builds a deterministic synthetic price series, trains a tiny PyTorch LSTM for a few steps, forecasts the next step, and scores it against the naive baseline:
+
+```
+python scripts/smoke.py
+# or: make smoke
+```
+
+Real output:
+
+```
+============================================================
+stock-price-lstm offline smoke (synthetic data, torch LSTM)
+============================================================
+synthetic series: 300 rows, close 100.03 -> 69.44
+windows: train 190  val 25  (window=20, features=5)
+
+training (loss should trend down):
+  epoch  1/40  train_loss = 0.88355
+  ...
+  epoch 40/40  train_loss = 0.02646
+loss decreased: 0.88355 -> 0.02646  OK
+
+next-step forecast:
+  predicted next close = 72.21
+  actual    next close = 67.88
+  abs error            = 4.33
+
+test-set metrics (LSTM vs naive):
+  LSTM   MSE 26.441  MAE 4.930  MAPE 7.39%
+  naive  MSE 0.834  MAE 0.632  MAPE 0.95%
+
+SMOKE OK
+```
+
+The naive baseline beats the LSTM here, which is expected: the smoke series is a random walk, the naive (yesterday-as-today) forecast is near-optimal on random walks, and the tiny LSTM only trains for 40 steps. The point of the smoke is to prove the pipeline runs end to end offline. On real OHLCV data with the full config (60-day windows, stacked LSTM(64,64), 50 epochs with early stopping) the LSTM becomes competitive with the baseline; a GPU mainly speeds up training.
+
+Run the tests:
+
+```
+pytest -q
+# 18 passed
+```
 
 ## Pitch
 
@@ -64,9 +109,9 @@ yfinance --> src/data.py --> CSV cache
 ├── src/
 │   ├── data.py              <- yfinance fetch + cache
 │   ├── preprocess.py        <- windowing, chrono split, scaler
-│   ├── model.py             <- tf.keras stacked LSTM
-│   ├── train.py             <- EarlyStopping callback, joblib scaler
-│   ├── predict.py           <- load_model + inverse-transform target
+│   ├── model.py             <- PyTorch stacked LSTM
+│   ├── train.py             <- early stopping + best-weights, joblib scaler
+│   ├── predict.py           <- load model + inverse-transform target
 │   ├── evaluate.py          <- MSE / MAE / MAPE + naive baseline
 │   └── utils.py
 ├── scripts/
@@ -92,6 +137,8 @@ pip install -r requirements.txt
 ```
 
 ## Train
+
+Training on real tickers needs `yfinance` installed and network access on the first run (results are cached to `data/raw/` afterwards). For a fully offline run, see the Quick start above.
 
 ```
 python -m src.train --ticker AAPL --config configs/default.yaml

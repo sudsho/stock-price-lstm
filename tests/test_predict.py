@@ -1,13 +1,12 @@
 """round-trip a tiny model through save/load and predict_next."""
 import os
-import tempfile
 
 import numpy as np
 import pandas as pd
 import joblib
 from sklearn.preprocessing import StandardScaler
 
-from src.model import build_model
+from src.model import build_model, save_model, load_model
 from src.predict import predict_next
 
 
@@ -36,12 +35,11 @@ def test_predict_next_save_load(tmp_path):
     m = build_model(window_size=w, n_features=n_feats, hidden_units=4,
                     num_layers=1, dropout=0.0)
 
-    model_path = os.path.join(str(tmp_path), "m.h5")
-    m.save(model_path)
+    model_path = os.path.join(str(tmp_path), "m.pt")
+    save_model(m, model_path)
     scaler_path = os.path.join(str(tmp_path), "s.pkl")
     joblib.dump(scaler, scaler_path)
 
-    from tensorflow.keras.models import load_model
     m2 = load_model(model_path)
     s2 = joblib.load(scaler_path)
 

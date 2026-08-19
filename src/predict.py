@@ -6,13 +6,14 @@ the OHLCV dataframe and returns the predicted next-day Close (un-scaled).
 import os
 import numpy as np
 import joblib
-from tensorflow.keras.models import load_model
+
+from src.model import load_model as _load_model
 
 
 def load_artifacts(ticker, model_dir):
-    model_path = os.path.join(model_dir, "{0}.h5".format(ticker))
+    model_path = os.path.join(model_dir, "{0}.pt".format(ticker))
     scaler_path = os.path.join(model_dir, "{0}_scaler.pkl".format(ticker))
-    model = load_model(model_path)
+    model = _load_model(model_path)
     scaler = joblib.load(scaler_path)
     return model, scaler
 

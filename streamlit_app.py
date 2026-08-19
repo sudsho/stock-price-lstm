@@ -50,7 +50,7 @@ st.write("std daily return:  {:.4f}".format(returns.std()))
 # next-day forecast section
 st.subheader("next-day forecast")
 model_dir = cfg["paths"]["model_dir"]
-model_path = os.path.join(model_dir, "{0}.h5".format(ticker))
+model_path = os.path.join(model_dir, "{0}.pt".format(ticker))
 
 if not os.path.isfile(model_path):
     st.info("no trained model for {0} yet -- run `python -m src.train --ticker {0}`".format(ticker))

@@ -1,5 +1,8 @@
-"""pytest conftest -- silence tensorflow info-level junk during tests."""
+"""pytest conftest.
+
+Kept from the TensorFlow era: this env var is harmless with the current
+PyTorch model and silences TF logs if TF ever gets installed alongside.
+"""
 import os
 
-# muffle TF logs to errors only -- this needs to happen before tf import
 os.environ.setdefault("TF_CPP_MIN_LOG_LEVEL", "3")
